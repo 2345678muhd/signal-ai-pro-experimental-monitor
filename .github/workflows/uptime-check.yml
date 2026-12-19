@@ -1,0 +1,26 @@
+name: Experimental scanner uptime check
+
+on:
+  schedule:
+    # GitHub Actions cron uses UTC. Runs at minute 0, 5, 10, ... every hour.
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: experimental-scanner-uptime-check
+  cancel-in-progress: false
+
+jobs:
+  uptime-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check /health/ready
+        env:
+          SCANNER_BASE_URL: ${{ vars.SCANNER_BASE_URL }}
+        run: python3 check_health.py
